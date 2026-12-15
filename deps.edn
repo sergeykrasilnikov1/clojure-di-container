@@ -1,0 +1,5 @@
+{:paths ["src"]
+ :deps {org.clojure/clojure {:mvn/version "1.10.2"}}
+ :aliases {:test {:extra-paths ["test"] :main-opts ["-m" "di.test-runner"]}
+           :example {:extra-paths ["examples"] :main-opts ["-m" "di.example"]}
+           :docs {:extra-paths ["tools"] :main-opts ["-m" "di.docs"]}}}

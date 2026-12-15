@@ -30,7 +30,41 @@
 
 ## Состояние проекта
 
-Подготовлены постановка и начальный план. Реализации и команды запуска пока нет.
-Будущие сборка, тестирование и генерация документации должны работать из командной строки без IDE.
+Ядро на Clojure реализовано: Protocol, конфигурация, `singleton` / `prototype`,
+внедрение в `defrecord`, функции жизненного цикла, ошибки отсутствующих зависимостей и циклов.
+Java-адаптер и обработка `@Inject` пока не реализованы — это часть второго участника.
+
+## Запуск
+
+Нужны Java и Clojure. Проверено на Java 21 и Clojure 1.10.2.
+Внешних библиотек, кроме самого Clojure, нет. Все команды выполняются из корня проекта.
+
+```sh
+clojure -cp src:examples -m di.example
+clojure -cp src:test -m di.test-runner
+clojure -cp src:tools -m di.docs
+```
+
+Если установлен Clojure CLI с поддержкой `deps.edn`, можно использовать алиасы:
+`clojure -M:example`, `clojure -M:test`, `clojure -M:docs`.
+
+## Как устроено ядро
+
+Регистрация — это обычная map с фабрикой. Фабрика получает функцию поиска зависимостей:
+
+```clojure
+{Greeting {:factory (fn [_] (->Greeter "Привет"))}
+ :app {:scope :prototype
+       :factory (fn [resolve] (->Application (resolve Greeting)))}}
+```
+
+`Greeting` — протокол, `Greeter` — его реализация, а `Application` — `defrecord`
+с полем `greeter`. Контейнер получает реализацию по протоколу и передаёт её конструктору.
+Не нужно изменять сами записи или использовать рефлексию для Clojure-части.
+
+- [Код ядра](src/di/core.clj)
+- [Пример](examples/di/example.clj)
+- [Объяснение для защиты](docs/EXPLANATION.md)
+- [Документация API из docstring](docs/API.md)
 
 План и предлагаемый интерфейс между модулями: [PLAN.md](PLAN.md).
